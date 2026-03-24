@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+   .faq-wrapper {
+    max-width: 900px;
+    margin: 150px auto;
+    padding: 20px;
+}
+
+/* Title */
+.faq-title {
+    text-align: center;
+    margin-bottom: 40px;
+    font-weight: 700;
+    font-size: 32px;
+    color: #222;
+}
+
+/* Search */
+.faq-search {
+    margin-bottom: 30px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transition: 0.3s;
+}
+
+.faq-search:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0,123,255,0.2);
+}
+
+/* FAQ Item */
+.faq-item {
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #eee;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    transition: 0.3s;
+}
+
+.faq-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}
+
+/* Question */
+.faq-question {
+    width: 100%;
+    padding: 18px 20px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    color: #333;
+}
+
+/* Icon (+ / -) */
+.faq-question::after {
+    content: "+";
+    position: absolute;
+    right: 20px;
+    font-size: 20px;
+    transition: 0.3s;
+}
+
+.faq-question.active::after {
+    content: "−";
+    color: #007bff;
+}
+
+/* Answer */
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    background: #fafafa;
+    padding: 0 20px;
+    color: #555;
+    line-height: 1.6;
+}
+
+.faq-answer.open {
+    padding: 15px 20px;
+    max-height: 300px;
+}
+
+/* Divider line */
+.faq-answer p {
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .faq-title {
+        font-size: 24px;
+    }
+
+    .faq-question {
+        font-size: 15px;
+    }
+}
+</style>
+
+<div class="faq-wrapper">
+
+    <h2 class="faq-title">Frequently Asked Questions</h2>
+
+    <input type="text" id="faqSearch" placeholder="Search questions..." class="form-control faq-search">
+
+    <div class="accordion" id="faqAccordion">
+        {% for faq in faqs %}
+        <div class="card mb-2">
+            <div class="card-header">
+                <button class="btn btn-link" data-toggle="collapse" data-target="#collapse{{ forloop.counter }}">
+                    {{ faq.question }}
+                </button>
+            </div>
+
+            <div id="collapse{{ forloop.counter }}" class="collapse" data-parent="#faqAccordion">
+                <div class="card-body">
+                    {{ faq.answer }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+    const searchInput = document.getElementById('faqSearch');
+    const cards = document.querySelectorAll('#faqAccordion .card');
+
+    searchInput.addEventListener('keyup', function() {
+        let value = this.value.toLowerCase();
+
+        cards.forEach(card => {
+            let text = card.innerText.toLowerCase();
+            let collapse = card.querySelector('.collapse');
+
+            if (text.includes(value)) {
+                card.style.display = '';
+                collapse.classList.add('show'); // auto expand
+            } else {
+                card.style.display = 'none';
+                collapse.classList.remove('show');
+            }
+        });
+    });
+
+});
+</script>
+{% endblock %}

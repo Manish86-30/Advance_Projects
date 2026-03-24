@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .checkout-section{
+    margin-top:180px;
+    margin-bottom:80px;
+}
+
+/* Section Title */
+.checkout-title{
+    font-weight:700;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Cards */
+.checkout-card{
+    border:none;
+    border-radius:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.08);
+    margin-bottom:25px;
+    transition:0.3s ease;
+}
+
+.checkout-card:hover{
+    transform: translateY(-3px);
+}
+
+.checkout-card .card-header{
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color:#fff;
+    font-weight:600;
+    border-radius:16px 16px 0 0;
+}
+
+/* Product table */
+.table-shopping-cart td{
+    vertical-align:middle;
+}
+
+.img-sm{
+    width:70px;
+    height:70px;
+    object-fit:cover;
+    border-radius:10px;
+    border:2px solid #eee;
+}
+
+/* Address */
+.address-text p{
+    margin-bottom:5px;
+    color:#555;
+}
+
+/* Price */
+.price{
+    font-weight:700;
+    color:#333;
+}
+
+/* Summary Card */
+.summary-card{
+    border:none;
+    border-radius:16px;
+    background: linear-gradient(145deg, #ffffff, #f3f6fb);
+    box-shadow:0 8px 30px rgba(0,0,0,0.08);
+}
+
+.summary-card h5{
+    font-weight:700;
+    color:#333;
+}
+
+.summary-card dl{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:12px;
+}
+
+.summary-card dt{
+    color:#777;
+}
+
+.summary-card dd{
+    font-weight:600;
+}
+
+.grand-total{
+    font-size:20px;
+    font-weight:800;
+    color:#4facfe;
+}
+
+/* PayPal Section */
+#paypal-button-container{
+    margin-top:20px;
+    padding:10px;
+    border-radius:10px;
+    background:#fff;
+    box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+</style>
+<section class="section-content bg checkout-section">
+  <div class="container">
+    <h3 class="text-center mb-5 checkout-title">
+      Review Your Order & Complete Payment
+    </h3>
+    <div class="row">
+      <!-- LEFT SIDE -->
+        <aside class="col-lg-8">
+          <!-- Billing Address -->
+            <div class="card checkout-card">
+              <h5 class="card-header">
+                Billing Address
+              </h5>
+              <div class="card-body address-text">
+                <p>
+                  <strong>
+                    {{order.first_name}}
+                  </strong>
+                </p>
+                <p>
+                  {{order.address}}
+                </p>
+                <p>
+                  {{order.city}}, {{order.state}}
+                </p>
+                <p>
+                  {{order.country}}
+                </p>
+                <p>
+                  {{order.email}}
+                </p>
+                <p>
+                  {{order.phone}}
+                </p>
+                {% if order.order_note %}
+                <p>
+                  <strong>
+                    Note:
+                  </strong>
+                  {{order.order_note}}
+                </p>
+                {% endif %}
+              </div>
+            </div>
+            <!-- Payment Method -->
+              <div class="card checkout-card">
+                <h5 class="card-header">
+                  Payment Method
+                </h5>
+                <div class="card-body">
+                  <span class="badge bg-primary p-2">
+                    PayPal Secure Payment
+                  </span>
+                </div>
+              </div>
+              <!-- Products -->
+                <div class="card checkout-card">
+                  <h5 class="card-header">
+                    Review Products
+                  </h5>
+                  <div class="card-body">
+                    <table class="table table-borderless table-shopping-cart">
+                      <thead class="text-muted">
+                        <tr class="small text-uppercase">
+                          <th>
+                            Product
+                          </th>
+                          <th width="120">
+                            Qty
+                          </th>
+                          <th width="150">
+                            Price
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for cart_item in cart_items %}
+                        <tr>
+                          <td>
+                            <figure class="itemside align-items-center">
+                              <div class="aside">
+                                <img src="{{ cart_item.product.images.url }}" class="img-sm">
+                              </div>
+                              <figcaption class="info">
+                                <a href="{{ cart_item.product.get_url }}" class="title text-dark fw-semibold">
+                                  {{ cart_item.product.product_name }}
+                                </a>
+                                <p class="text-muted small">
+                                  {% if cart_item.variations.all %}
+                                  {% for item in cart_item.variations.all %}
+                                  {{ item.variation_category|capfirst }} :
+                                  {{ item.variation_value|capfirst }}
+                                  <br>
+                                  {% endfor %}
+                                  {% endif %}
+                                </p>
+                              </figcaption>
+                            </figure>
+                          </td>
+                          <td>
+                            <strong>
+                              {{cart_item.quantity}}
+                            </strong>
+                          </td>
+                          <td>
+                            <div class="price-wrap">
+                              <span class="price">
+                                $ {{ cart_item.sub_total }}
+                              </span>
+                              <br>
+                              <small class="text-muted">
+                                $ {{ cart_item.product.price }} each
+                              </small>
+                            </div>
+                          </td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </aside>
+              <!-- RIGHT SIDE SUMMARY -->
+                <aside class="col-lg-4">
+                  <div class="card summary-card">
+                    <div class="card-body">
+                      <h5 class="mb-3">
+                        Order Summary
+                      </h5>
+                      <dl>
+                        <dt>
+                          Total
+                        </dt>
+                        <dd>
+                          $ {{total}}
+                        </dd>
+                      </dl>
+                      <dl>
+                        <dt>
+                          GST
+                        </dt>
+                        <dd>
+                          $ {{gst}}
+                        </dd>
+                      </dl>
+                      <hr>
+                      <dl>
+                        <dt class="grand-total">
+                          Grand Total
+                        </dt>
+                        <dd class="grand-total">
+                          $ {{grand_total}}
+                        </dd>
+                      </dl>
+                      <hr>
+                      <p class="text-center mb-3">
+                        <img src="{% static 'images/payments.png' %}" height="26">
+                      </p>
+                     <div id="paypal-button-container"></div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          
+<!-- ✅ Load PayPal SDK FIRST -->
+
+<!-- PayPal Script -->
+<script src="https://www.paypal.com/sdk/js?client-id=AVBSMqNtoZ1IUO6lrSe6-vm9AIV1ZKN8CgXu_nINRs80xELRs650mh3yR62groIUg-GCe59Od_EFOG6O&currency=USD"></script>
+
+
+
+<script>
+
+	function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+	var amount = "{{ grand_total }}"
+	var url = "{% url 'payments' %}"
+	var csrftoken = getCookie('csrftoken');
+	var orderID = "{{order.order_number}}"
+	var payment_method = 'PayPal'
+	var redirect_url = "{% url 'order_complete' %}"
+	// Render the PayPal button into #paypal-button-container
+	paypal.Buttons({
+
+		style: {
+			color: 'blue',
+			shape: 'rect',
+			label: 'pay',
+			height: 40
+		},
+
+		// Set up the transaction
+		createOrder: function(data, actions) {
+			return actions.order.create({
+				purchase_units: [{
+					amount: {
+						value: amount,
+					}
+				}]
+			});
+		},
+
+		// Finalize the transaction
+		onApprove: function(data, actions) {
+			return actions.order.capture().then(function(details) {
+				// Show a success message to the buyer
+				console.log(details);
+				sendData();
+				function sendData(){
+					fetch(url, {
+						method : "POST",
+						headers: {
+							"Content-type": "application/json",
+							"X-CSRFToken": csrftoken,
+						},
+						body: JSON.stringify({
+							orderID: orderID,
+							transID: details.id,
+							payment_method: payment_method,
+							status: details.status,
+						}),
+					})
+				  .then((response) => response.json())
+				  .then((data) => {
+						window.location.href = redirect_url + '?order_number='+data.order_number+'&payment_id='+data.transID;
+					});
+				}
+			});
+		}
+
+
+	}).render('#paypal-button-container');
+</script>
+
+
+{% endblock %}

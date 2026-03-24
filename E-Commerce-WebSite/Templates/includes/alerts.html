@@ -1,0 +1,73 @@
+{% if messages %}
+
+<style>
+.alert {
+    transition: all 0.3s ease-in-out;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+}
+
+.alert-error, .alert-danger {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd, #ffeeba);
+    color: #856404;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+    color: #0c5460;
+}
+
+/* Smooth fade-out (optional auto dismiss) */
+.alert.fade {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+.alert.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-pill px-4 py-3 d-flex align-items-center" role="alert">
+
+            <!-- Icon based on type -->
+            {% if message.tags == 'success' %}
+                <span class="me-2">✅</span>
+            {% elif message.tags == 'error' %}
+                <span class="me-2">❌</span>
+            {% elif message.tags == 'warning' %}
+                <span class="me-2">⚠️</span>
+            {% else %}
+                <span class="me-2">ℹ️</span>
+            {% endif %}
+
+            <!-- Message Text -->
+            <div class="flex-grow-1">
+                {{ message }}
+            </div>
+
+            <!-- Close Button -->
+            <button type="button" class="btn-close ms-3" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+<script>
+setTimeout(() => {
+    let alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        alert.classList.remove('show');
+        setTimeout(() => alert.remove(), 300);
+    });
+}, 3000);
+</script>
+{% endif %}

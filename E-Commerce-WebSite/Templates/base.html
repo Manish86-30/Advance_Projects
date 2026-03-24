@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+	<head>
+		<title>Shoppy-Myntra</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="description" content="Colo Shop Template">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/bootstrap4/bootstrap.min.css' %}">
+		<link href="{% static 'plugins/font-awesome-4.7.0/css/font-awesome.min.css' %}" rel="stylesheet" type="text/css">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/OwlCarousel2-2.2.1/owl.carousel.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/OwlCarousel2-2.2.1/owl.theme.default.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/OwlCarousel2-2.2.1/animate.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/main_styles.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/responsive.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/categories_styles.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/categories_responsive.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/contact_responsive.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/contact_styles.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/single_responsive.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'styles/single_styles.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/themify-icons/themify-icons.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/jquery-ui-1.12.1.custom/jquery-ui.css' %}">
+		<link rel="stylesheet" type="text/css" href="{% static 'plugins/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+		<link rel="icon" href="{% static 'images/icons8-shopaholic-96.png' %}" type="image/x-icon">
+		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+		<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+		
+		
+		
+	</head>
+	
+	<body>
+		
+		<div class="super_container">
+
+	<!-- Header -->
+
+	<header class="header trans_300">
+
+		<!-- Top Navigation -->
+
+		<div class="top_nav">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-6">
+						<div class="top_nav_left">free shipping on all u.s orders over $50</div>
+					</div>
+					<div class="col-md-6 text-right">
+						<div class="top_nav_right">
+							<ul class="top_nav_menu">
+
+								<!-- Currency / Language / My Account 
+
+								<li class="currency">
+									<a href="#">
+										usd
+										<i class="fa fa-angle-down"></i>
+									</a>
+									<ul class="currency_selection">
+										<li><a href="#" data-currency="CAD">CAD</a></li>
+										<li><a href="#" data-currency="AUD">AUD</a></li>
+										<li><a href="#" data-currency="EUR">EUR</a></li>
+										<li><a href="#" data-currency="GBP">GBP</a></li>
+										<li><a href="#" data-currency="INR">INR</a></li>
+									</ul>
+								</li>
+								<li class="language">
+									<a href="#">
+										English
+										<i class="fa fa-angle-down"></i>
+									</a>
+									<ul class="language_selection">
+										<li><a href="#">French</a></li>
+										<li><a href="#">Italian</a></li>
+										<li><a href="#">German</a></li>
+										<li><a href="#">Spanish</a></li>
+									</ul>
+								</li>
+								-->
+								<li class="account">
+									<a href="">
+										My Account
+										<i class="fa fa-angle-down"></i>
+									</a>
+									<ul class="account_selection">
+										{% if user.is_authenticated %}
+										<li><a href="{% url 'profile' %}"><i class="fa fa-user-circle"></i> Profile</a></li>
+										<li><a href="{% url 'place_order' %}"><i class="fa fa-shopping-bag"></i>My-Order</a></li>
+										<li><a href="{% url 'password_change' %}"><i class="fa fa-lock"></i>Password</a></li>
+										<li><a href="{% url 'logout' %}"><i class="fa fa-sign-out"></i>Logout</a></li>
+										{% else %}
+										<li><a href="{% url 'accounts' %}?action=register"><i class="fa fa-user-plus"></i>Sign/Login</a></li>
+										{% endif %}
+									</ul>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Navigation -->
+
+		<div class="main_nav_container">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-12 text-right">
+						<div class="logo_container">
+							<a href="/">Shoppy<span>Myntra</span></a>
+						</div>
+						<nav class="navbar">
+							<ul class="navbar_menu">
+								<li><a href="/">home</a></li>
+								<li><a href="{% url 'home' %}">shop</a></li>
+								<!--
+								<li><a href="#">promotion</a></li>
+								<li><a href="#">pages</a></li>
+								<li><a href="#">blog</a></li>
+								<li><a href="contact.html">contact</a></li>
+								-->
+							</ul>
+							<ul class="navbar_user">
+								<li class="search">
+									<form method="GET" action="{% url 'search' %}" class="d-flex">
+										<input type="text" name="keyword" placeholder="Search products..." class="form-control">
+										<button type="submit" class="btn btn-light">
+											<i class="fa fa-search"></i>
+										</button>
+									</form>
+								</li>
+								<li class="checkout">
+									<a href="{% url 'cart' %}">
+										<i class="fa fa-shopping-cart" aria-hidden="true"></i>
+										<span id="checkout_items" class="checkout_items">
+											{{ cart_count }}
+										</span>
+									</a>
+								</li>
+							</ul>
+							<div class="hamburger_container">
+								<i class="fa fa-bars" aria-hidden="true"></i>
+							</div>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</header>
+    {% block content %}
+	
+
+	
+    {% endblock content %}
+
+	<!-- Footer -->
+
+	<footer class="footer">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-6">
+					<div class="footer_nav_container d-flex flex-sm-row flex-column align-items-center justify-content-lg-start justify-content-center text-center">
+						<ul class="footer_nav">
+							<li><a href="{% url 'about' %}">About US</a></li>
+							<li><a href="{% url 'faqs' %}">FAQs</a></li>
+							<li><a href="{% url 'contact' %}">Contact us</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<div class="footer_social d-flex flex-row align-items-center justify-content-lg-end justify-content-center">
+						<ul>
+							<li><a href="https://www.facebook.com/" target="_blank"><i class="fa fa-facebook" aria-hidden="true" ></i></a></li>
+							<li><a href="https://x.com/" target="_blank"><i class="fa fa-twitter" aria-hidden="true"></i></a></li>
+							<li><a href="https://www.instagram.com/" target="_blank"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
+							<li><a href="https://in.pinterest.com/" target="_blank"><i class="fa fa-pinterest" aria-hidden="true"></i></a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-lg-12">
+					<div class="footer_nav_container">
+						<div class="cr">©2026 All Rights Reserverd. Made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="#">Colorlib</a> &amp; distributed by <a href="https://themewagon.com">ThemeWagon</a></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+</div>
+
+<script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>
+<script src="{% static 'styles/bootstrap4/popper.js' %}"></script>
+<script src="{% static 'styles/bootstrap4/bootstrap.min.js' %}"></script>
+<script src="{% static 'plugins/Isotope/isotope.pkgd.min.js' %}"></script>
+<script src="{% static 'plugins/OwlCarousel2-2.2.1/owl.carousel.js' %}"></script>
+<script src="{% static 'plugins/easing/easing.js' %}"></script>
+<script src="{% static 'js/custom.js' %}"></script>
+<script src="{% static 'js/single_custom.js' %}"></script>
+<script src="{% static 'js/contact_custom.js' %}"></script>
+<script src="{% static 'js/categories_custom.js' %}"></script>
+<script src="{% static 'plugins/jquery-ui-1.12.1.custom/jquery-ui.js' %}"></script>
+<script src="https://maps.googleapis.com/maps/api/js?v=3.exp&key=AIzaSyCIwF204lFZg1y4kPSIhKaHEXMLYxxuMhA"></script>
+</body>
+
+</html>

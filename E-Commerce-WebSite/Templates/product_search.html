@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<style>
+body { margin-top:50px; }
+.avatar {
+    width:200px;
+    height:200px;
+    object-fit:cover;
+}
+</style>
+
+<div class="container mt-5">
+    <h2>Search Products</h2>
+
+    <form method="GET" action="{% url 'product_search' %}">
+        <input type="text" name="keyword" placeholder="Search product..." class="form-control">
+        <button type="submit" class="btn btn-primary mt-2">Search</button>
+    </form>
+
+</div>
+
+{% endblock %}

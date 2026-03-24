@@ -1,0 +1,87 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}{{ category }}{% endblock title %}
+
+{% block main-content %}
+<div class="container my-5">
+ <div class="row">
+
+  <div class="col-sm-3">
+    <div class="list-group">
+
+      <a href="{% url 'mobile' %}"
+         class="list-group-item {% if not filter %}active{% endif %}">
+         All Mobiles
+      </a>
+
+      <a href="{% url 'mobiledata' 'redmi' %}"
+         class="list-group-item {% if filter == 'redmi' %}active{% endif %}">
+         Redmi
+      </a>
+
+      <a href="{% url 'mobiledata' 'samsung' %}"
+         class="list-group-item {% if filter == 'samsung' %}active{% endif %}">
+         Samsung
+      </a>
+
+      <a href="{% url 'mobiledata' 'apple' %}"
+         class="list-group-item {% if filter == 'apple' %}active{% endif %}">
+         Apple
+      </a>
+
+      <a href="{% url 'mobiledata' 'xiaomi' %}"
+        class="list-group-item {% if filter == 'xiaomi' %}active{% endif %}">
+        Xiaomi
+      </a>
+      
+      <a href="{% url 'mobiledata' 'below' %}"
+        class="list-group-item {% if filter == 'below' %}active{% endif %}">
+        Price: Below 30000
+      </a>
+      
+      
+      <a href="{% url 'mobiledata' 'above' %}"
+        class="list-group-item {% if filter == 'above' %}active{% endif %}">
+        Price: Above 30000
+      </a>
+
+    </div>
+  </div>
+
+  <div class="col-sm-8 offset-sm-1">
+    <div class="row">
+
+      {% for product in products %}
+      <div class="col-sm-4 mb-3">
+        <div class="card position-relative">
+
+          {% if product.profile_image %}
+          <img src="{{ product.profile_image.url }}" class="card-img-top" alt="{{ product.title }}">
+          {% endif %}
+
+          {% if product.discount_percent > 0 %}
+          <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+            -{{ product.discount_percent }}%
+          </span>
+          {% endif %}
+
+          <div class="card-body">
+            <h5 class="card-title">₹{{ product.discounted_price }}</h5>
+            <p class="card-text">Price: ₹{{ product.selling_price }}</p>
+            <a href="{% url 'product-detail' product.pk %}" class="btn btn-primary">
+              View Details
+            </a>
+          </div>
+
+        </div>
+      </div>
+      {% empty %}
+        <p>No products found.</p>
+      {% endfor %}
+
+    </div>
+  </div>
+
+ </div>
+</div>
+{% endblock main-content %}

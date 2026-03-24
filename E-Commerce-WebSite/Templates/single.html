@@ -1,0 +1,476 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block content %}
+
+	<div class="fs_menu_overlay"></div>
+
+	<!-- Hamburger Menu -->
+
+	<div class="hamburger_menu">
+		<div class="hamburger_close"><i class="fa fa-times" aria-hidden="true"></i></div>
+		<div class="hamburger_menu_content text-right">
+			<ul class="menu_top_nav">
+				<li class="menu_item has-children">
+					<a href="#">
+						usd
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#">cad</a></li>
+						<li><a href="#">aud</a></li>
+						<li><a href="#">eur</a></li>
+						<li><a href="#">gbp</a></li>
+					</ul>
+				</li>
+				<li class="menu_item has-children">
+					<a href="#">
+						English
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#">French</a></li>
+						<li><a href="#">Italian</a></li>
+						<li><a href="#">German</a></li>
+						<li><a href="#">Spanish</a></li>
+					</ul>
+				</li>
+				<li class="menu_item has-children">
+					<a href="#">
+						My Account
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#"><i class="fa fa-sign-in" aria-hidden="true"></i>Sign In</a></li>
+						<li><a href="#"><i class="fa fa-user-plus" aria-hidden="true"></i>Register</a></li>
+					</ul>
+				</li>
+				<li class="menu_item"><a href="/">home</a></li>
+				<li class="menu_item"><a href="#">shop</a></li>
+				<li class="menu_item"><a href="#">promotion</a></li>
+				<li class="menu_item"><a href="#">pages</a></li>
+				<li class="menu_item"><a href="#">blog</a></li>
+				<li class="menu_item"><a href="{% url 'contact' %}">contact</a></li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="container single_product_container">
+		<div class="row">
+			<div class="col">
+
+				<!-- Breadcrumbs -->
+
+				<div class="breadcrumbs d-flex flex-row align-items-center">
+					<ul>
+						<li><a href="/">Home</a></li>
+						{% if single_product.category %}
+						<li><a href="{% url 'products_by_category' single_product.category.slug %}"><i class="fa fa-angle-right" aria-hidden="true"></i> {{ single_product.category.category_name }}</a></li>
+						{% endif %}
+						<li class="active"><a href=""><i class="fa fa-angle-right" aria-hidden="true"></i>{{ single_product.product_name }}</a></li>
+					</ul>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-7">
+				<div class="single_product_pics">
+					<div class="row">
+						<div class="col-lg-3 thumbnails_col order-lg-1 order-2">
+							<div class="single_product_thumbnails">
+								<ul>
+									{% if product_gallery %}
+									{% for img in product_gallery %}
+									    <li class="{% if forloop.first %}active{% endif %}">
+											<img src="{{ img.image.url }}" 
+											alt="{{ product.product_name }}" 
+											data-image="{{ img.image.url }}">
+										</li>
+									{% endfor %}
+									{% else %}
+										<li class="active">
+											{% if product.images %}
+											    <img src="{{ product.images.url }}" 
+											        alt="{{ product.product_name }}" 
+											        data-image="{{ product.images.url }}">
+											{% else %}
+											    <img src="{% static 'images/no-image.png' %}" 
+												    alt="No Image"
+													data-image="{% static 'images/no-image.png' %}">
+											{% endif %}
+										</li>
+									{% endif %}
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-9 image_col order-lg-2 order-1">
+							<div class="single_product_image">
+								<div class="single_product_image_background" style="background-image:url('{% if single_product.images %}{{ single_product.images.url }}{% else %}{% static 'images/no-image.png' %}{% endif %}')"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-5">
+				<div class="product_details">
+					<div class="product_details_title">
+						<h2>{{ single_product.product_name }}</h2>
+						<p>{{ single_product.description }}</p>
+					</div>
+					<div class="free_delivery d-flex flex-row align-items-center justify-content-center" aria-label="Free delivery available">
+						<span class="ti-truck" aria-hidden="true"></span>
+						<span>Free Delivery</span>
+					</div>
+					<div class="original_price">${{ single_product.original_price }}</div>
+					<div class="product_price">${{ single_product.price }}</div>
+					<!--
+					<ul class="star_rating">
+						{% for i in "12345"|make_list %}
+						    {% if avg_rating >= forloop.counter %}
+								<li><i class="fa fa-star"></i></li>
+                            {% elif avg_rating >= forloop.counter|add:"-0.5" %}
+							    <li><i class="fa fa-star-half-o"></i></li>
+							{% else %}
+                                <li><i class="fa fa-star-o"></i></li>
+                            {% endif %}
+						{% endfor %}
+					</ul>
+					
+					<div class="product_color">
+						<span>Select Color:</span>
+						<ul>
+							<li style="background: #e54e5d;" class="active" title="Red" aria-label="Red"></li>
+							<li style="background: #252525;" title="Black" aria-label="Black"></li>
+							<li style="background: #60b3f3;" title="Blue" aria-label="Blue"></li>
+						</ul>
+					</div>
+					-->
+					<div class="quantity d-flex flex-column flex-sm-row align-items-sm-center">
+						<span>Quantity:</span>
+						<div class="quantity_selector">
+							<span class="minus">-</span>
+							<span id="quantity_value">1</span>
+							<span class="plus">+</span>
+						</div>
+						<div style="display:block !important;">
+							{% if user.is_authenticated %}
+							<a href="{% url 'add_cart' single_product.id %}" id="add_to_cart_btn"
+							    style="background:red; color:white; padding:10px; margin:20px;">
+								Add to cart
+							</a>
+							{% else %}
+                                <a href="{% url 'accounts' %}?next={{ request.path }}" 
+								style="background:red; color:white; padding:10px; margin:20px;">
+								Add to Cart
+							</a>
+                            {% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Tabs -->
+
+	<div class="tabs_section_container">
+
+		<div class="container">
+			<div class="row">
+				<div class="col">
+					<div class="tabs_container">
+						<ul class="tabs d-flex flex-sm-row flex-column align-items-left align-items-md-center justify-content-center">
+							<li class="tab active" data-active-tab="tab_1"><span>Description</span></li>
+							<li class="tab" data-active-tab="tab_2"><span>Additional Information</span></li>
+							<li class="tab" data-active-tab="tab_3"><span>Reviews ({{ reviews.count }})</span></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col">
+
+					<!-- Tab Description -->
+
+					<div id="tab_1" class="tab_container active">
+						<div class="row">
+							<div class="col-lg-5 desc_col">
+								<div class="tab_title">
+									<h4>Description</h4>
+								</div>
+								<div class="tab_text_block">
+									<h2>{{ single_product.product_name }}</h2>
+									<p>{{ single_product.description }}</p>
+								</div>
+
+								{% if product_gallery %}
+								    {% for img in product_gallery|slice:"1" %}
+								        <div class="tab_image {% if forloop.first %}desc_first{% endif %}">
+                                            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:'Product image' }}">
+										</div>
+									{% endfor %}
+								{% else %}
+								    <div class="tab_image">
+										<img src="{% static 'images/no-image.png' %}" alt="No image available">
+									</div>
+								{% endif %}
+							</div>
+
+							<div class="col-lg-5 offset-lg-2 desc_col">
+								{% if product_gallery %}
+								    {% for img in product_gallery|slice:"1:" %}
+									    <div class="tab_image {% if forloop.last %}desc_last{% endif %}">
+											<img src="{{ img.image.url }}" alt="{{ img.alt_text|default:'Product image' }}">
+										</div>
+									{% endfor %}
+								{% endif %}
+							</div>
+						</div>
+					</div>
+
+					<!-- Tab Additional Info -->
+
+					<div id="tab_2" class="tab_container">
+						<div class="row">
+							<div class="col additional_info_col">
+								<div class="tab_title additional_info_title">
+									<h4>Additional Information</h4>
+								</div>
+								 {% if single_product.colors.all %}
+								<p>COLOR:
+									<span>
+										{% for color in single_product.colors.all %}
+										    {{ color.name }}{% if not forloop.last %}, {% endif %}
+										{% endfor %}
+									</span>
+								</p>
+								{% endif %}
+
+								{% if single_product.sizes.exists %}
+								<p>SIZE:
+									<span>
+										{% for size in single_product.sizes.all %}
+										    {{ size.name }}{% if not forloop.last %}, {% endif %}
+										{% endfor %}
+									</span>
+								</p>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+
+					<!-- Tab Reviews -->
+
+					<div id="tab_3" class="tab_container active">
+
+							<!-- User Reviews -->
+
+							<div class="col-lg-6 reviews_col">
+								<div class="tab_title reviews_title">
+									<h4>Reviews ({{ reviews.count }})</h4>
+								</div>
+
+								<p>Total Reviews: {{ reviews|length }}</p>
+								<!-- User Review -->
+
+								{% for review in reviews %}
+								<div class="user_review_container d-flex flex-column flex-sm-row">
+
+									<div class="user">
+										<div class="user_pic"></div>
+
+										<div class="user_rating">
+											<ul class="star_rating">
+											{% for i in "12345" %}
+											    <li>
+													<i class="fa {% if forloop.counter <= review.rating %}fa-star{% else %}fa-star-o{% endif %}"></i>
+												</li>
+											{% endfor %}
+											</ul>
+										</div>
+									</div>
+
+									<div class="review">
+										<div class="review_date">{{ review.created_at|date:"M D, Y" }}</div>
+
+										<div class="user_name">
+											{% if review.user %}
+											    {{ review.user.username }}
+											{% else %}
+											    {{ review.name }}
+											{% endif %}
+										</div>
+
+										    {% if review.subject %}
+									    <div class="review_subject">
+										    <strong>{{ review.subject }}</strong>
+									    </div>
+									        {% endif %}
+
+										<p>{{ review.review }}</p>
+									</div>
+
+								</div>
+								{% empty %}
+								    <p>No reviews yet. Be the first to review this product.</p>
+								{% endfor %}
+
+
+								
+							<!-- Add Review -->
+
+							<div class="col-lg-6 add_review_col">
+
+								<div class="add_review">
+									<form method="POST" action="{% url 'submit_review' single_product.id %}">
+										{% csrf_token %}
+										<div>
+											<h1>Add Review</h1>
+											<input class="form_input input_subject" type="text" name="subject" placeholder="Subject" required>
+										</div>
+									
+
+										<div>
+											<h1>Your Rating:</h1>
+
+											<ul class="user_star_rating">
+												<li data-value="1"><i class="fa fa-star-o"></i></li>
+												<li data-value="2"><i class="fa fa-star-o"></i></li>
+                                                <li data-value="3"><i class="fa fa-star-o"></i></li>
+                                                <li data-value="4"><i class="fa fa-star-o"></i></li>
+                                                <li data-value="5"><i class="fa fa-star-o"></i></li>
+											</ul>
+
+											<input type="hidden" name="rating" id="rating_value">
+
+											<textarea id="review_review" class="input_review" name="review"  placeholder="Your Review" rows="4" required data-error="Please, leave us a review."></textarea>
+										</div>
+										<br>
+
+										<div class="text-left text-sm-right">
+											<button id="review_submit" type="submit" class="red_button review_submit_btn trans_300" value="Submit">submit</button>
+										</div>
+									</form>
+								</div>
+
+							</div>
+
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Benefit -->
+
+	<div class="benefit">
+		<div class="container">
+			<div class="row benefit_row">
+				<div class="col-lg-3 benefit_col">
+					<div class="benefit_item d-flex flex-row align-items-center">
+						<div class="benefit_icon"><i class="fa fa-truck" aria-hidden="true"></i></div>
+						<div class="benefit_content">
+							<h6>free shipping</h6>
+							<p>Suffered Alteration in Some Form</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3 benefit_col">
+					<div class="benefit_item d-flex flex-row align-items-center">
+						<div class="benefit_icon"><i class="fa fa-money" aria-hidden="true"></i></div>
+						<div class="benefit_content">
+							<h6>cach on delivery</h6>
+							<p>The Internet Tend To Repeat</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3 benefit_col">
+					<div class="benefit_item d-flex flex-row align-items-center">
+						<div class="benefit_icon"><i class="fa fa-undo" aria-hidden="true"></i></div>
+						<div class="benefit_content">
+							<h6>45 days return</h6>
+							<p>Making it Look Like Readable</p>
+						</div>
+					</div>
+				</div>
+				<div class="col-lg-3 benefit_col">
+					<div class="benefit_item d-flex flex-row align-items-center">
+						<div class="benefit_icon"><i class="fa fa-clock-o" aria-hidden="true"></i></div>
+						<div class="benefit_content">
+							<h6>opening all week</h6>
+							<p>8AM - 09PM</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Newsletter -->
+
+	<div class="newsletter">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-6">
+					<div class="newsletter_text d-flex flex-column justify-content-center align-items-lg-start align-items-md-center text-center">
+						<h4>Newsletter</h4>
+						<p>Subscribe to our newsletter and get 20% off your first purchase</p>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<form method="POST" action="{% url 'subscribe' %}">
+						{% csrf_token %}
+						<div class="newsletter_form d-flex flex-md-row flex-column flex-xs-column align-items-center justify-content-lg-end justify-content-center">
+							<input id="newsletter_email" type="email" placeholder="Your email" required="required" data-error="Valid email is required.">
+							<button id="newsletter_submit" type="submit" class="newsletter_submit_btn trans_300" value="Submit">subscribe</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    let quantity = 1;
+
+    const quantityDisplay = document.getElementById("quantity_value");
+    const plus = document.querySelector(".plus");
+    const minus = document.querySelector(".minus");
+    const addBtn = document.getElementById("add_to_cart_btn");
+
+    // PLUS
+    plus.addEventListener("click", function () {
+        quantity++;
+        quantityDisplay.innerText = quantity;
+    });
+
+    // MINUS
+    minus.addEventListener("click", function () {
+        if (quantity > 1) {
+            quantity--;
+            quantityDisplay.innerText = quantity;
+        }
+    });
+
+    // ADD TO CART CLICK
+    addBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+
+        let baseUrl = this.getAttribute("href");
+        let newUrl = baseUrl + "?quantity=" + quantity;
+
+        window.location.href = newUrl;
+    });
+
+});
+</script>
+{% endblock content %}

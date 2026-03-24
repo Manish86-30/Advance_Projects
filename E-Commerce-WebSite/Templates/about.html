@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+
+	<div class="fs_menu_overlay"></div>
+
+	<!-- Hamburger Menu -->
+
+	<div class="hamburger_menu">
+		<div class="hamburger_close"><i class="fa fa-times" aria-hidden="true"></i></div>
+		<div class="hamburger_menu_content text-right">
+			<ul class="menu_top_nav">
+				<li class="menu_item has-children">
+					<a href="#">
+						usd
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#">cad</a></li>
+						<li><a href="#">aud</a></li>
+						<li><a href="#">eur</a></li>
+						<li><a href="#">gbp</a></li>
+					</ul>
+				</li>
+				<li class="menu_item has-children">
+					<a href="#">
+						English
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#">French</a></li>
+						<li><a href="#">Italian</a></li>
+						<li><a href="#">German</a></li>
+						<li><a href="#">Spanish</a></li>
+					</ul>
+				</li>
+				<li class="menu_item has-children">
+					<a href="#">
+						My Account
+						<i class="fa fa-angle-down"></i>
+					</a>
+					<ul class="menu_selection">
+						<li><a href="#"><i class="fa fa-sign-in" aria-hidden="true"></i>Sign In</a></li>
+						<li><a href="#"><i class="fa fa-user-plus" aria-hidden="true"></i>Register</a></li>
+					</ul>
+				</li>
+				<li class="menu_item"><a href="#">home</a></li>
+				<li class="menu_item"><a href="#">shop</a></li>
+				<li class="menu_item"><a href="#">promotion</a></li>
+				<li class="menu_item"><a href="#">pages</a></li>
+				<li class="menu_item"><a href="#">blog</a></li>
+				<li class="menu_item"><a href="#">contact</a></li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="container contact_container">
+		<div class="row">
+			<div class="col">
+
+				<!-- Breadcrumbs -->
+
+				<div class="breadcrumbs d-flex flex-row align-items-center">
+					<ul>
+						<li><a href="index.html">Home</a></li>
+						<li class="active"><a href="{% url 'about' %}"><i class="fa fa-angle-right" aria-hidden="true"></i>About US</a></li>
+					</ul>
+				</div>
+
+			</div>
+		</div>
+
+		<!-- Map Container -->
+         
+        <div class="about-hero text-center mb-5">
+            <h1>About Us</h1>
+            <p>Your trusted eCommerce partner for quality and reliability</p>
+        </div>
+        
+        
+        <div class="row align-items-center about-section">
+            <div class="col-lg-6">
+                <h3 class="about-title">Who We Are</h3>
+                <p>
+                    We are a fast-growing eCommerce platform focused on delivering
+                    high-quality products at competitive prices. Our goal is to make
+                    online shopping simple, secure, and enjoyable.
+                </p>
+            </div>
+            
+            
+            
+            <div class="col-lg-6">
+                <img src="{% static 'images/abouts.jpg' %}" class="img-fluid about-img" alt="About">
+            </div>
+        </div>
+        
+        
+        
+        <br>
+        <br>
+        <div class="row about-section">
+            <div class="col-md-6">
+                <div class="about-card">
+                    <h4 class="about-title">Our Mission</h4>
+                    <p>
+                        To provide customers with a seamless shopping experience by
+                        offering quality products, fast delivery, and excellent support.
+                    </p>
+                </div>
+            </div>
+            
+            
+            <br>
+            <br>
+            <div class="col-md-6">
+                <div class="about-card">
+                    <h4 class="about-title">Our Vision</h4>
+                    <p>
+                        To become a globally recognized eCommerce brand known for trust,
+                        innovation, and customer satisfaction.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <br>
+        <br>
+        <br>
+        
+        <div class="about-section">
+            <h3 class="about-title">Why Choose Us?</h3>
+            <ul class="about-list">
+                <li>✔ Premium quality products</li>
+                <li>✔ Fast & reliable delivery</li>
+                <li>✔ Secure payment system</li>
+                <li>✔ Dedicated customer support</li>
+            </ul>
+        </div>
+    </div>
+		
+	<!-- Newsletter -->
+
+	<div class="newsletter">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-6">
+					<div class="newsletter_text d-flex flex-column justify-content-center align-items-lg-start align-items-md-center text-center">
+						<h4>Newsletter</h4>
+						<p>Subscribe to our newsletter and get 20% off your first purchase</p>
+					</div>
+				</div>
+				<div class="col-lg-6">
+					<form method="POST" action="{% url 'subscribe' %}">
+						{% csrf_token %}
+						<div class="newsletter_form d-flex flex-md-row flex-column flex-xs-column align-items-center justify-content-lg-end justify-content-center">
+							<input id="newsletter_email" type="email" name="email" placeholder="Your email" required="required" data-error="Valid email is required.">
+							<button id="newsletter_submit" type="submit" class="newsletter_submit_btn trans_300" value="Submit">subscribe</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock content %}

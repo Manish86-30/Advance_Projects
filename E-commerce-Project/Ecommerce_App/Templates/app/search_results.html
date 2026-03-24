@@ -1,0 +1,27 @@
+{% extends "app/base.html" %}
+
+
+{% block main-content %}
+
+<h2>Search Results for "{{ query }}"</h2>
+
+{% if results %}
+  <div class="row">
+    {% for product in results %}
+      <div class="col-md-4 mb-3">
+        <div class="card">
+          <img src="{{ product.profile_image.url }}" class="card-img-top" alt="{{ product.title }}">
+          <div class="card-body">
+            <h5 class="card-title">{{ product.title }}</h5>
+            <p class="card-text">{{ product.description|truncatechars:50 }}</p>
+            <p class="card-text">Price: ₹{{ product.discounted_price }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No products found.</p>
+{% endif %}
+
+{% endblock main-content %}

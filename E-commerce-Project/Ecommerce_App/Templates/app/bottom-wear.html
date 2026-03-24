@@ -1,0 +1,48 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}{{ category }}{% endblock title %}
+
+{% block main-content %}
+<div class="container my-5">
+ <div class="row">
+  <div class="col-sm-3">
+    <div class="list-group">
+        <a href="{% url 'bottomwear' %}" class="list-group-item {% if filter is None %}active{% endif %}">All Bottom Wear</a>
+        <a href="{% url 'bottomwear' 'jeans' %}" class="list-group-item {% if filter == 'jeans' %}active{% endif %}">Jeans</a>
+        <a href="{% url 'bottomwear' 'trousers' %}" class="list-group-item {% if filter == 'trousers' %}active{% endif %}">Trousers</a>
+        <a href="{% url 'bottomwear' 'casuals' %}" class="list-group-item {% if filter == 'casuals' %}active{% endif %}">Casuals</a>
+        <a href="{% url 'bottomwear' 'low-to-high' %}" class="list-group-item {% if filter == 'low-to-high' %}active{% endif %}">Price: Low to High</a>
+        <a href="{% url 'bottomwear' 'high-to-low' %}" class="list-group-item {% if filter == 'high-to-low' %}active{% endif %}">Price: High to Low</a>
+    </div>
+  </div>
+
+  <div class="col-sm-8 offset-sm-1">
+    <div class="row">
+        {% if products %}
+          {% for product in products %}
+          <div class="col-sm-6 col-md-4 mb-3">
+            <div class="card h-100 position-relative">
+              <img src="{{ product.profile_image.url|default:'{% static "images/default.png" %}' }}" class="card-img-top" alt="{{ product.title }}" loading="lazy">
+
+              {% if product.discount_percent > 0 %}
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2">
+                -{{ product.discount_percent }}%
+              </span>
+              {% endif %}
+
+              <div class="card-body d-flex flex-column">
+                <h6 class="card-title">{{ product.title }}</h6>
+                <p class="mb-1"><s>₹{{ product.selling_price }}</s> <strong>₹{{ product.discounted_price }}</strong></p>
+                <a href="{% url 'product-detail' product.pk %}" class="btn btn-primary mt-auto">View Details</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p>No products found in {{ category }}.</p>
+        {% endif %}
+    </div>
+  </div>
+ </div>
+</div>
+{% endblock main-content %}

@@ -1,0 +1,214 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from Product_App.models import Product
+from .models import Cart, CartItem
+from django.core.exceptions import ObjectDoesNotExist
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from Product_App.models import Product, Variation
+
+
+
+def _cart_id(request):
+    cart = request.session.session_key
+
+    if not cart:
+        cart = request.session.create()
+    return cart
+
+
+def add_cart(request, product_id):
+    current_user = request.user
+    product = get_object_or_404(Product, id=product_id)
+
+    # ✅ Get quantity (IMPORTANT)
+    quantity = int(request.GET.get('quantity', 1))
+
+    product_variation = []
+
+    if request.method == "POST":
+        for key, value in request.POST.items():
+            try:
+                variation = Variation.objects.get(
+                    product=product,
+                    variation_category__iexact=key,
+                    variation_value__iexact=value
+                )
+                product_variation.append(variation)
+            except Variation.DoesNotExist:
+                pass
+
+    # Determine cart owner
+    if current_user.is_authenticated:
+        cart_items = CartItem.objects.filter(product=product, user=current_user)
+    else:
+        cart, _ = Cart.objects.get_or_create(cart_id=_cart_id(request))
+        cart_items = CartItem.objects.filter(product=product, cart=cart)
+
+    ex_var_list = []
+    id_list = []
+
+    for item in cart_items:
+        existing_variation = list(item.variations.all())
+        ex_var_list.append(existing_variation)
+        id_list.append(item.id)
+
+    # ✅ If same product + variation exists
+    if product_variation in ex_var_list:
+        index = ex_var_list.index(product_variation)
+        item_id = id_list[index]
+
+        cart_item = CartItem.objects.get(id=item_id)
+        cart_item.quantity += quantity   # 🔥 FIXED
+        cart_item.save()
+
+    else:
+        if current_user.is_authenticated:
+            cart_item = CartItem.objects.create(
+                product=product,
+                quantity=quantity,   # 🔥 FIXED
+                user=current_user
+            )
+        else:
+            cart_item = CartItem.objects.create(
+                product=product,
+                quantity=quantity,   # 🔥 FIXED
+                cart=cart
+            )
+
+        if product_variation:
+            cart_item.variations.add(*product_variation)
+
+    return redirect('cart')
+
+
+
+def cart(request):
+    total = 0
+    quantity = 0
+    cart_items = []
+    gst = 0
+    grand_total = 0
+
+    try:
+        if request.user.is_authenticated:
+            cart_items = CartItem.objects.filter(user=request.user, is_active=True)
+        else:
+            cart = Cart.objects.get(cart_id=_cart_id(request))
+            cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+
+        for item in cart_items:
+            total += item.product.price * item.quantity
+            quantity += item.quantity
+
+        gst = (2 * total) / 100
+        grand_total = total + gst
+
+    except Cart.DoesNotExist:
+        cart_items = []
+
+    context = {
+        "cart_items": cart_items,
+        "total": total,
+        "quantity": quantity,
+        "gst": gst,
+        "grand_total": grand_total,
+    }
+
+    return render(request, "store/cart.html", context)
+
+
+
+# Remove Cart
+
+def remove_cart(request, product_id, cart_item_id):
+    product = get_object_or_404(Product, id=product_id)
+
+    try:
+        if request.user.is_authenticated:
+            cart_item = CartItem.objects.get(
+                product=product,
+                user=request.user,
+                id=cart_item_id
+            )
+        else:
+            cart = Cart.objects.get(cart_id=_cart_id(request))
+            cart_item = CartItem.objects.get(
+                product=product,
+                cart=cart,
+                id=cart_item_id
+            )
+
+        if cart_item.quantity > 1:
+            cart_item.quantity -= 1
+            cart_item.save()
+        else:
+            cart_item.delete()
+
+    except CartItem.DoesNotExist:
+        pass
+
+    return redirect('cart')
+
+
+
+# Remove Cart Item
+
+def remove_cart_item(request, product_id, cart_item_id):
+    product = get_object_or_404(Product, id=product_id)
+
+    if request.user.is_authenticated:
+        cart_item = get_object_or_404(
+            CartItem,
+            product=product,
+            user=request.user,
+            id=cart_item_id
+        )
+    else:
+        cart = Cart.objects.get(cart_id=_cart_id(request))
+        cart_item = get_object_or_404(
+            CartItem,
+            product=product,
+            cart=cart,
+            id=cart_item_id
+        )
+
+    cart_item.delete()
+    return redirect('cart')
+
+
+
+# CheckOut
+
+
+
+@login_required(login_url='login')
+def checkout(request, total=0, quantity=0, cart_items=None):
+    try:
+        gst = 0
+        grand_total = 0
+
+        if request.user.is_authenticated:
+            cart_items = CartItem.objects.filter(user=request.user, is_active=True)
+        else:
+
+            cart = Cart.objects.get(cart_id=_cart_id(request))
+            cart_items = CartItem.objects.filter(cart=cart, is_active=True)
+
+        for cart_item in cart_items:
+            total += (cart_item.product.price * cart_item.quantity)
+            quantity += cart_item.quantity
+            
+        gst = (2 * total)/100
+        grand_total = total + gst
+
+    except ObjectDoesNotExist:
+        pass #just ignore
+
+    context = {
+        'total': total,
+        'quantity': quantity,
+        'cart_items': cart_items,
+        'gst' : gst,
+        'grand_total': grand_total,
+    }
+    return render(request, 'store/checkout.html', context)
